@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Student Attendance Check</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.js"></script>
+
+  <!-- Sweet Alert -->
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Loading Overlay -->
+  <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai');
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Thai', sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      background: rgb(252, 233, 233);
+      background: linear-gradient(0deg, rgba(252, 233, 233, 1) 0%, rgba(224, 244, 241, 1) 26%, rgba(255, 255, 255, 1) 71%);
+      -webkit-background-size: cover;
+      -moz-background-size: cover;
+      -o-background-size: cover;
+      flex-direction: column;
+    }
+
+    .list {
+      background-color: #ffffff;
+      padding: 1.8em 1.2em;
+      box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+      border-radius: 0.6em;
+    }
+
+    footer {
+      margin-top: 10px;
+      background-color: #000;
+      width: 100%;
+      padding: 2px;
+      position: fixed;
+      bottom: 0;
+    }
+
+    footer p,
+    footer a {
+      text-decoration: none;
+      margin: 0;
+    }
+
+    footer .fa {
+      color: #fff740;
+    }
+  </style>
+</head>
+<body>
+  <center class="mb-4">
+    <img src="https://lh3.googleusercontent.com/d/1ZMI9FTcErAj1N8vh0viy3rAPnxZ7Zsky" class="mt-4" style="width:200px; height:auto; padding-bottom: 10px;">
+    <h2>Student Attendance Apps</h2>
+    <h5 class="text-center text-danger">สื่อ และนวัตกรรมครูสิทธิชาติ สิทธิ</h5>
+  </center>
+
+  <main class="container">
+    <div class="container list">
+      <div class="d-flex justify-content-center mb-3">
+        <button id="check-all-present" class="btn btn-primary me-2">มาทั้งหมด</button>
+        <button id="check-all-absent" class="btn btn-secondary">ขาดทั้งหมด</button>
+        <button id="check-all-leave" class="btn btn-warning ms-2">ลาทั้งหมด</button>
+        <button id="check-all-late" class="btn btn-danger ms-2">สายทั้งหมด</button>
+      </div>
+      <!-- <form id="attendance-form" class="mt-4">
+        <div class="row mb-3">
+          <label class="col-form-label">รายชื่อนักเรียน:</label>
+        </div>
+        <div id="student-list"></div>
+        <center><button type="submit" class="btn btn-primary mt-3">บันทึกข้อมูล</button></center>
+      </form> -->
+
+<form id="attendance-form" class="mt-4">
+  <div class="row mb-3">
+    <label for="class-period" class="form-label">คาบเรียน</label>
+    <select id="class-period" class="form-select" required>
+      <option value="">-- เลือกคาบเรียน --</option>
+      <option value="คาบที่ 1">คาบที่ 1</option>
+      <option value="คาบที่ 2">คาบที่ 2</option>
+      <option value="คาบที่ 3">คาบที่ 3</option>
+      <option value="คาบที่ 4">คาบที่ 4</option>
+      <option value="คาบที่ 5">คาบที่ 5</option>
+      <option value="คาบที่ 6">คาบที่ 6</option>
+      <option value="คาบที่ 7">คาบที่ 7</option>
+      <option value="คาบที่ 8">คาบที่ 8</option>
+    </select>
+  </div>
+
+  <div class="row mb-3">
+    <label class="col-form-label">รายชื่อนักเรียน:</label>
+  </div>
+  <div id="student-list"></div>
+        
+  <div class="row mb-3">
+    <label for="note" class="form-label">หมายเหตุ</label>
+    <textarea id="note" class="form-control" rows="2" placeholder="หมายเหตุอื่นๆ (ถ้ามี)"></textarea>
+  </div>
+  
+<div class="row mb-3">
+  <label for="imageFile" class="form-label">อัปโหลดรูป (ไม่บังคับ)</label>
+  <input type="file" id="imageFile" class="form-control" accept="image/*">
+  <div id="upload-status" class="mt-2 text-primary" style="display:none;">กำลังอัปโหลด...</div>
+  <div id="upload-preview" class="mt-2" style="display:none;">
+    <img id="preview-image" src="" style="max-width: 150px; border:1px solid #ddd; border-radius:6px;">
+  </div>
+  <!-- hidden to store URL -->
+  <input type="hidden" id="imageUrl">
+</div>
+
+  <center><button type="submit" class="btn btn-primary mt-3">บันทึกข้อมูล</button></center>
+</form>
+
+      
+      <center><button id="send-summary" class="btn btn-success mt-3">แชร์ Flex message</button></center>
+    </div>
+  </main>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <script>
+  // ============================
+  // 🔧 GLOBAL CONFIG (EDIT HERE)
+  // ============================
+  const APP_CONFIG = {
+    // LIFF
+    LIFF_ID: '2008451352-1m8QMl62',
+
+    // Data sources
+    STUDENT_LIST_URL: 'https://opensheet.elk.sh/1TtI7jyFH5DWRC8pefpbjI6xljwwl0Vouwlxx5lMWAbo/Name',
+    SHEET_URL: 'https://script.google.com/macros/s/AKfycbyPNwFueQCpEM-XXm8mLYJ2J_B-5y3ODQHOFZ7s91ZPJlR5bv3-QfmlNmW-eAwKTM0t/exec',
+
+    // Image upload (ImgBB)
+    IMGBB_API_KEY: '115aad0d48571f740cf04ae968f12c16',
+
+    // Class / Flex message text
+    CLASS_NAME: 'ม.5/13',
+    FLEX_ALT_TEXT: 'Attendance Summary',
+
+    // Messages
+    MSG: {
+      LIFF_INIT_ERROR: 'Failed to initialize LIFF: ',
+      STUDENT_LIST_ERROR: 'Failed to fetch student list: ',
+      SAVE_SUCCESS: 'Attendance data saved to sheet!',
+      SAVE_FAIL: 'Failed to save attendance data!',
+      SERVER_FAIL: 'Failed to connect to the server!',
+      NO_PERIOD: 'กรุณาเลือกระบุคาบเรียนก่อนบันทึกครับ',
+      INCOMPLETE_ATTENDANCE: 'Please fill in the attendance status for all students!',
+      NO_RECORDS: 'No attendance records to send!',
+      IMAGE_UPLOAD_SUCCESS: 'Image uploaded to ImgBB!',
+      IMAGE_UPLOAD_FAIL: 'Error uploading image: ',
+      SHARE_SUCCESS: 'Attendance summary shared successfully!',
+      SHARE_CLOSED: 'ShareTargetPicker was closed without sending the message',
+      SHARE_ERROR: 'Error sharing attendance summary: '
+    }
+  };
+
+  // ============================
+  // 🔁 GLOBAL STATE
+  // ============================
+  let attendanceRecords = [];
+  let uploadedImageUrl = ''; // keep it global so sendSummary can use it
+
+  // =======================================
+  // 📤 IMAGE UPLOAD TO IMGBB (GLOBAL API)
+  // =======================================
+  async function uploadImageToImgBB(file) {
+    const API_KEY = APP_CONFIG.IMGBB_API_KEY;
+
+    const base64 = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64String = reader.result.split(',')[1];
+        resolve(base64String);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const formData = new FormData();
+    formData.append('image', base64);
+
+    const response = await fetch(`https://api.imgbb.com/1/upload?key=${API_KEY}`, {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error('Upload failed: ' + response.status);
+    }
+
+    const result = await response.json();
+    if (result.success && result.data && result.data.url) {
+      return result.data.url;
+    } else {
+      throw new Error('Invalid response from ImgBB API');
+    }
+  }
+
+  // ===============================
+  // 🖼 HANDLE FILE INPUT (DOM LOAD)
+  // ===============================
+  document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('imageFile');
+    if (!fileInput) return;
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const uploadStatus = document.getElementById('upload-status');
+      const uploadPreview = document.getElementById('upload-preview');
+      const previewImage = document.getElementById('preview-image');
+      const imageUrlInput = document.getElementById('imageUrl');
+
+      try {
+        uploadStatus.style.display = 'block';
+        uploadPreview.style.display = 'none';
+
+        const imageUrl = await uploadImageToImgBB(file);
+
+        uploadedImageUrl = imageUrl;
+        imageUrlInput.value = imageUrl;
+        previewImage.src = imageUrl;
+
+        uploadStatus.style.display = 'none';
+        uploadPreview.style.display = 'block';
+
+        Swal.fire('Success', APP_CONFIG.MSG.IMAGE_UPLOAD_SUCCESS, 'success');
+      } catch (err) {
+        uploadStatus.style.display = 'none';
+        uploadPreview.style.display = 'none';
+        uploadedImageUrl = '';
+        Swal.fire('Error', APP_CONFIG.MSG.IMAGE_UPLOAD_FAIL + err.message, 'error');
+        e.target.value = '';
+      }
+    });
+  });
+
+  // ============================
+  // 🚀 LIFF INIT ON WINDOW LOAD
+  // ============================
+  window.onload = function () {
+    liff.init({ liffId: APP_CONFIG.LIFF_ID })
+      .then(() => {
+        if (!liff.isLoggedIn()) {
+          liff.login();
+        } else {
+          console.log('LIFF initialized');
+          fetchStudentList();
+          document.getElementById('attendance-form').addEventListener('submit', addAttendanceRecord);
+          document.getElementById('send-summary').addEventListener('click', sendSummary);
+          document.getElementById('check-all-present').addEventListener('click', () => checkAll('มา'));
+          document.getElementById('check-all-absent').addEventListener('click', () => checkAll('ขาด'));
+          document.getElementById('check-all-leave').addEventListener('click', () => checkAll('ลา'));
+          document.getElementById('check-all-late').addEventListener('click', () => checkAll('สาย'));
+        }
+      })
+      .catch((err) => {
+        console.error('Error initializing LIFF: ', err);
+        Swal.fire('Error', APP_CONFIG.MSG.LIFF_INIT_ERROR + err, 'error');
+      });
+  };
+
+  // ======================
+  // 👨‍🎓 STUDENT LIST
+  // ======================
+  function fetchStudentList() {
+    fetch(APP_CONFIG.STUDENT_LIST_URL)
+      .then(response => response.json())
+      .then(data => generateStudentList(data))
+      .catch(error => {
+        console.error('Error fetching student list: ', error);
+        Swal.fire('Error', APP_CONFIG.MSG.STUDENT_LIST_ERROR + error, 'error');
+      });
+  }
+
+  function generateStudentList(students) {
+    const studentList = document.getElementById('student-list');
+    students.forEach(student => {
+      const studentRow = document.createElement('div');
+      studentRow.className = 'row mb-3';
+      studentRow.innerHTML = `
+        <div class="col-6">
+          <label class="form-label">${student['เลขที่']}. ${student['รายชื่อนักเรียน']}</label>
+        </div>
+        <div class="col-1">
+          <label>
+            <input type="radio" name="student${student['เลขที่']}" value="มา" required> มา
+          </label>
+        </div>
+        <div class="col-1">
+          <label>
+            <input type="radio" name="student${student['เลขที่']}" value="ขาด" required> ขาด
+          </label>
+        </div>
+        <div class="col-1">
+          <label>
+            <input type="radio" name="student${student['เลขที่']}" value="ลา" required> ลา
+          </label>
+        </div>
+        <div class="col-1">
+          <label>
+            <input type="radio" name="student${student['เลขที่']}" value="สาย" required> สาย
+          </label>
+        </div>
+      `;
+      studentList.appendChild(studentRow);
+    });
+  }
+
+  function checkAll(status) {
+    const studentList = document.getElementById('student-list');
+    const radios = studentList.querySelectorAll(`input[value="${status}"]`);
+    radios.forEach(radio => radio.checked = true);
+  }
+
+  // ======================
+  // 📝 ATTENDANCE SUBMIT
+  // ======================
+  function addAttendanceRecord(event) {
+    event.preventDefault();
+    attendanceRecords = [];
+    let allSelected = true;
+
+    const period = document.getElementById('class-period').value;
+    const note = document.getElementById('note').value || '';
+
+    if (!period) {
+      Swal.fire('Error', APP_CONFIG.MSG.NO_PERIOD, 'error');
+      return;
+    }
+
+    const studentList = document.getElementById('student-list');
+    const studentRows = studentList.querySelectorAll('.row');
+
+    studentRows.forEach(row => {
+      const studentName = row.querySelector('.form-label').innerText.replace(/:$/, '');
+      const studentStatusElement = row.querySelector('input:checked');
+
+      if (studentStatusElement) {
+        const studentStatus = studentStatusElement.value;
+        attendanceRecords.push({
+          name: studentName,
+          status: studentStatus,
+          period: period,
+          note: note
+        });
+      } else {
+        allSelected = false;
+      }
+    });
+
+    if (allSelected) {
+      saveToSheet(attendanceRecords);
+    } else {
+      Swal.fire('Error', APP_CONFIG.MSG.INCOMPLETE_ATTENDANCE, 'error');
+    }
+  }
+
+  // ======================
+  // 📥 SAVE TO GOOGLE SHEET
+  // ======================
+  function saveToSheet(records) {
+    $.LoadingOverlay("show");
+
+    const url = APP_CONFIG.SHEET_URL;
+
+    $.post(url, JSON.stringify(records), function (data) {
+      $.LoadingOverlay("hide");
+      if (data.status === 'success') {
+        Swal.fire('Success', APP_CONFIG.MSG.SAVE_SUCCESS, 'success');
+      } else {
+        Swal.fire('Error', APP_CONFIG.MSG.SAVE_FAIL, 'error');
+      }
+    }).fail(function () {
+      $.LoadingOverlay("hide");
+      Swal.fire('Error', APP_CONFIG.MSG.SERVER_FAIL, 'error');
+    });
+  }
+
+  // ======================
+  // 📅 THAI DATE FORMAT
+  // ======================
+  function formatThaiDate(date) {
+    const months = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear() + 543;
+    return `${day} ${month} ${year}`;
+  }
+
+  // ======================
+  // 📤 SEND FLEX SUMMARY
+  // ======================
+  function sendSummary() {
+    if (attendanceRecords.length === 0) {
+      Swal.fire('Error', APP_CONFIG.MSG.NO_RECORDS, 'error');
+      return;
+    }
+
+    const presentCount = attendanceRecords.filter(record => record.status === 'มา').length;
+    const absentCount = attendanceRecords.filter(record => record.status === 'ขาด').length;
+    const leaveCount = attendanceRecords.filter(record => record.status === 'ลา').length;
+    const lateCount = attendanceRecords.filter(record => record.status === 'สาย').length;
+    const totalCount = attendanceRecords.length;
+
+    const presentPercentage = ((presentCount / totalCount) * 100).toFixed(2);
+    const absentPercentage = ((absentCount / totalCount) * 100).toFixed(2);
+    const leavePercentage = ((leaveCount / totalCount) * 100).toFixed(2);
+    const latePercentage = ((lateCount / totalCount) * 100).toFixed(2);
+
+    const now = new Date();
+    const dateString = formatThaiDate(now);
+
+    // period + note from first record
+    const period = attendanceRecords[0].period || '';
+    const note = attendanceRecords[0].note || '';
+
+    const flexMessage = {
+      type: 'flex',
+      altText: APP_CONFIG.FLEX_ALT_TEXT,
+      contents: {
+        type: 'bubble',
+        size: 'giga',
+        ...(uploadedImageUrl ? {
+          hero: {
+            type: 'image',
+            url: uploadedImageUrl,
+            size: 'full',
+            aspectRatio: '16:9',
+            aspectMode: 'cover',
+            action: {
+              type: 'uri',
+              uri: uploadedImageUrl
+            }
+          }
+        } : {}),
+        body: {
+          type: 'box',
+          layout: 'vertical',
+          contents: [
+            {
+              type: 'text',
+              text: `สรุปการมาเรียน ${APP_CONFIG.CLASS_NAME}`,
+              weight: 'bold',
+              size: 'xl',
+              color: '#1DB446',
+              margin: 'md'
+            },
+            {
+              type: 'text',
+              text: `วันที่ ${dateString}`,
+              size: 'md',
+              color: '#888888'
+            },
+            ...(period ? [{
+              type: 'text',
+              text: period,
+              size: 'md',
+              color: '#444444',
+              margin: 'sm'
+            }] : []),
+            {
+              type: 'separator',
+              margin: 'md'
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              margin: 'md',
+              spacing: 'sm',
+              contents: attendanceRecords.map(record => ({
+                type: 'box',
+                layout: 'horizontal',
+                contents: [
+                  {
+                    type: 'text',
+                    text: record.name,
+                    size: 'md',
+                    color: '#555555',
+                    flex: 4
+                  },
+                  {
+                    type: 'text',
+                    text: record.status,
+                    size: 'md',
+                    color:
+                      record.status === 'มา'
+                        ? '#1DB446'
+                        : (record.status === 'ขาด'
+                          ? '#FF5555'
+                          : (record.status === 'ลา'
+                            ? '#FFC107'
+                            : '#FF8800')),
+                    flex: 2,
+                    align: 'end'
+                  }
+                ]
+              }))
+            },
+            {
+              type: 'separator',
+              margin: 'md'
+            },
+            {
+              type: 'box',
+              layout: 'vertical',
+              margin: 'md',
+              contents: [
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'มาเรียน:', size: 'md', color: '#1DB446', flex: 3 },
+                    { type: 'text', text: `${presentCount} คน (${presentPercentage}%)`, size: 'md', color: '#1DB446', flex: 2, align: 'end' }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'ขาดเรียน:', size: 'md', color: '#FF5555', flex: 3 },
+                    { type: 'text', text: `${absentCount} คน (${absentPercentage}%)`, size: 'md', color: '#FF5555', flex: 2, align: 'end' }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'ลา:', size: 'md', color: '#FFC107', flex: 3 },
+                    { type: 'text', text: `${leaveCount} คน (${leavePercentage}%)`, size: 'md', color: '#FFC107', flex: 2, align: 'end' }
+                  ]
+                },
+                {
+                  type: 'box',
+                  layout: 'horizontal',
+                  contents: [
+                    { type: 'text', text: 'สาย:', size: 'sm', color: '#FF8800', flex: 3 },
+                    { type: 'text', text: `${lateCount} คน (${latePercentage}%)`, size: 'sm', color: '#FF8800', flex: 2, align: 'end' }
+                  ]
+                }
+              ]
+            },
+            {
+              type: 'separator',
+              margin: 'md'
+            },
+            ...(note ? [{
+              type: 'box',
+              layout: 'vertical',
+              margin: 'md',
+              contents: [
+                {
+                  type: 'text',
+                  text: `หมายเหตุ: \n${note}`,
+                  wrap: true,
+                  size: 'sm',
+                  color: '#555555'
+                }
+              ]
+            }] : [])
+          ]
+        },
+        styles: {
+          footer: {
+            separator: true
+          }
+        }
+      }
+    };
+
+    liff.shareTargetPicker([flexMessage])
+      .then((result) => {
+        if (result) {
+          Swal.fire('Success', APP_CONFIG.MSG.SHARE_SUCCESS, 'success');
+        } else {
+          Swal.fire('Info', APP_CONFIG.MSG.SHARE_CLOSED, 'info');
+        }
+        liff.closeWindow();
+      })
+      .catch((error) => {
+        console.error('Error sharing attendance summary: ', error);
+        Swal.fire('Error', APP_CONFIG.MSG.SHARE_ERROR + error, 'error');
+      });
+  }
+</script>
+
+  <footer class="text-center text-lg-start bg-light text-muted" style="position: static; left: 0; bottom: 0; width: 100%;">
+    <div class="footer-container"></div>
+  </footer>
+</body>
+</html>
